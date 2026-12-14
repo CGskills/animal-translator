@@ -9,10 +9,29 @@
       name="description"
       content="Что значит поведение кошки, собаки или кролика? Сравните возможные объяснения и проверьте источники."
     />
-    <script type="module" crossorigin src="./assets/index-TOMJjWlq.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CbLATzc9.css">
+    <style>#splash{z-index:20;color:#1c2335;text-align:center;background:radial-gradient(at 50% 43%,#fff 10%,#f2f5ff 80%);place-items:center;font-family:Onest Variable,system-ui,sans-serif;transition:opacity .34s;display:grid;position:fixed;inset:0}#splash>div{margin-bottom:5vh}#splash strong{letter-spacing:-.7px;margin:14px auto 8px;font-size:clamp(21px,5vw,26px);display:block}#splash span{color:#58657f;font-size:14px}.pulse-art,.pulse-bars{justify-content:center;align-items:center;display:flex}.pulse-art{gap:15px;height:144px;position:relative}.pulse-art:before{content:"";background:#e8edff;border-radius:50%;width:118px;height:118px;animation:1.6s ease-out infinite halo;position:absolute}.pulse-art img{filter:drop-shadow(0 8px 10px #4862ec22);animation:1.6s ease-in-out infinite float;position:relative}.pulse-art svg{animation:1.6s ease-in-out infinite twinkle;position:absolute}.pulse-bars{gap:5px}.pulse-bars:last-of-type{transform:scaleX(-1)}.pulse-bars i{background:#a7b3ff;border-radius:8px;width:5px;height:16px;animation:1.05s ease-in-out infinite alternate wave}.pulse-bars i:nth-child(2){background:#8294f8;height:29px;animation-delay:-.22s}.pulse-bars i:nth-child(3){background:#6079f5;height:45px;animation-delay:-.43s}.pulse-bars i:nth-child(4){background:#8294f8;height:27px;animation-delay:-.65s}.pulse-bars i:nth-child(5){height:12px;animation-delay:-.87s}@keyframes halo{0%{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.38)}}@keyframes float{0%,to{transform:translateY(3px)rotate(-5deg)}50%{transform:translateY(-5px)rotate(4deg)}}@keyframes twinkle{50%{opacity:.48;transform:scale(.9)}}@keyframes wave{0%,to{transform:scaleY(.28)}48%{transform:scaleY(1.12)}}body.ready #splash{opacity:0;pointer-events:none}body.ready #splash>div{transition:transform .34s;transform:translateY(-12px)scale(.96)}@media (prefers-reduced-motion:reduce){#splash,#splash *{transition:none!important;animation:none!important}}</style>
+    <script type="module" crossorigin src="./assets/index-DT3DmM6d.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CVD6AL2y.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="splash" role="status">
+      <div>
+        <div class="pulse-art" aria-hidden="true">
+          <div class="pulse-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          <img width="84" height="84" src="./paw.svg" alt="" />
+          <div class="pulse-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          <svg width="230" height="144" viewBox="0 0 230 144">
+            <path fill="#f3b843" d="M56 12q2 11 12 13-10 2-12 13-2-11-12-13 10-2 12-13Z" />
+            <path fill="#9981ec" d="M175 110q2 9 10 11-8 2-10 11-2-9-10-11 8-2 10-11Z" />
+            <circle fill="#9eaef9" cx="187" cy="31" r="4" />
+            <circle fill="#f3be58" cx="34" cy="111" r="3" />
+          </svg>
+        </div>
+        <strong>Переводчик животных</strong>
+        <span>Загружаем правила и источники…</span>
+      </div>
+    </div>
+    <div id="root" inert></div>
+
   </body>
 </html>
