@@ -57,6 +57,56 @@ export const sources = {
     summary:
       'Кошка может тереться о ноги человека при встрече, оставлять свой запах или собирать информацию о незнакомце.',
   },
+  handling: {
+    animal: 'cat',
+    publisher: 'Frontiers in Veterinary Science',
+    title:
+      "Providing Humans With Practical, Best Practice Handling Guidelines During Human-Cat Interactions Increases Cats' Affiliative Behaviour and Reduces Aggression and Signs of Conflict",
+    url: 'https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2021.714143/full',
+    summary:
+      'Haywood и соавт. (2021). Когда люди давали кошкам выбор и следили за их реакцией на прикосновения, исследователи реже наблюдали признаки конфликта.',
+  },
+  tailReview: {
+    animal: 'dog',
+    publisher: 'Biology Letters',
+    title: 'Why do dogs wag their tails?',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10792393/',
+    summary:
+      'Leonetti и соавт. (2024). Обзор исследований. Виляние бывает при положительном и отрицательном возбуждении. Важны положение хвоста, ситуация и особенности собаки.',
+  },
+  canine: {
+    animal: 'dog',
+    publisher: 'Animals',
+    title: 'Communication in Dogs',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6116041/',
+    summary:
+      'Siniscalchi и соавт. (2018). Обзор звуков, мимики и поз. Лай встречается в разных ситуациях, а отворачивание головы и облизывание губ могут сопровождать стресс.',
+  },
+  motion: {
+    animal: 'dog',
+    publisher: 'iScience',
+    title:
+      'Left-right asymmetry and attractor-like dynamics of dog’s tail wagging during dog-human interactions',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9356099/',
+    summary:
+      'Ren и соавт. (2022). В эксперименте характер виляния менялся по мере знакомства с человеком. У отдельных собак были устойчивые особенности движений.',
+  },
+  zoomies: {
+    animal: 'dog',
+    publisher: 'American Kennel Club',
+    title: 'Why Does My Puppy Go Wild at Night?',
+    url: 'https://www.akc.org/expert-advice/training/why-does-my-puppy-go-wild-at-night/',
+    summary:
+      'Короткие всплески активности с быстрым бегом, особенно у щенков, бывают связаны с игрой и возбуждением.',
+  },
+  dogLick: {
+    animal: 'dog',
+    publisher: 'American Kennel Club',
+    title: 'Why Does My Dog Lick Me? Why Do Dogs Lick People?',
+    url: 'https://www.akc.org/expert-advice/advice/why-is-my-dog-licking-me/',
+    summary:
+      'Облизывание человека может быть частью приветствия или реакцией на запах и вкус пищи на коже.',
+  },
   trust: {
     animal: 'dog',
     publisher: 'Dogs Trust',
@@ -88,6 +138,32 @@ export const sources = {
     url: 'https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/rabbits/rabbit-body-language',
     summary:
       'Расслабленная поза и прыжки с поворотом описаны в разделе о довольных кроликах. Замирание, укрытие и топот приведены среди признаков стресса.',
+  },
+  rabbitSignals: {
+    animal: 'rabbit',
+    publisher: 'Rabbit.org',
+    title: 'Reading Your Rabbit’s Behavior',
+    url: 'https://rabbit.org/behavior/reading-your-rabbits-behavior/',
+    summary:
+      'Наблюдения Эми Эспи. Толчок носом, положение ушей и выпад имеют разное значение в зависимости от позы и ситуации.',
+  },
+  bristol: {
+    animal: 'rabbit',
+    publisher: 'PLOS ONE',
+    title:
+      'Development of the Bristol Rabbit Pain Scale (BRPS): A multidimensional composite pain scale specific to rabbits (Oryctolagus cuniculus)',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8195426/',
+    summary:
+      'Benato и соавт. (2021). При оценке боли у кроликов рассматривают несколько признаков, включая позу и активность. Приложение не проводит клиническую оценку.',
+  },
+  rabbitPain: {
+    animal: 'rabbit',
+    publisher: 'BMC Veterinary Research',
+    title:
+      'An investigation into how accurately UK rabbit owners identify pain in their pet rabbits',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10967183/',
+    summary:
+      'Исследование 2024 года. Даже владельцам бывает трудно отличить слабую боль от умеренной по наблюдаемому поведению.',
   },
   rabbitOrg: {
     animal: 'rabbit',

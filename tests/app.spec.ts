@@ -144,3 +144,45 @@ for (const width of [320, 375, 390, 520, 768, 801, 1024, 1440]) {
     ).toBeTruthy()
   })
 }
+
+test('Animated startup resolves to mobile form, combined signals and advice for petting', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('#splash')).toBeVisible()
+  expect(
+    await page
+      .locator('.pulse-art')
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+  ).toBeGreaterThan(1)
+  await expect(page.locator('#splash')).toHaveCount(0)
+  await page.getByText('Собака', { exact: true }).click()
+  await page.selectOption('select', 'touch')
+  await translate(page, 'Прыгает и гавкает вертит хвостом')
+  await expect(page.locator('.main-version h3')).toHaveText('Всплеск возбуждения')
+  await expect(page.locator('.detected span')).toHaveText([
+    'Прыгает',
+    'гавкает',
+    'вертит хвостом',
+  ])
+  await expect(page.locator('.advice')).toContainText('паузу в поглаживании')
+  await expect(page.locator('.main-version .links a')).toHaveCount(3)
+  await page.getByText('Почему такой результат?').click()
+  await expect(page.locator('.main-version .evidence')).toContainText('учтён в совете')
+  await expect(page.locator('.main-version .evidence')).toContainText('3 совпадения')
+})
+
+test('Reduced motion, implicit context and feedback surviving reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await translate(page, 'Пока я её глажу, кошка мурчит')
+  await expect(page.locator('.auto-context')).toContainText('При поглаживании')
+  await expect(page.locator('.answer')).toHaveCSS('animation-name', 'none')
+  await page.getByRole('button', { name: 'Да', exact: true }).click()
+  await page.reload()
+  await expect(page.locator('.receipt')).toContainText('0 → +1')
+  await page.getByRole('button', { name: 'Адаптация' }).click()
+  await expect(page.locator('.log')).toContainText('При поглаживании')
+})

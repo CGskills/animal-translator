@@ -546,16 +546,69 @@ footer {
   margin: 20px auto;
   padding: 0 20px;
 }
-.spin {
-  display: block;
-  margin: 16px auto;
-  color: var(--accent);
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ready #root > header,
+.ready .pet,
+.ready .workspace,
+.ready footer {
+  animation: enter 0.5s cubic-bezier(0.2, 0.72, 0.26, 1) backwards;
+}
+.ready .pet {
+  animation-delay: 0.06s;
+}
+.ready .dog {
+  animation-delay: 0.11s;
+}
+.ready .rabbit {
+  animation-delay: 0.16s;
+}
+.ready .workspace {
+  animation-delay: 0.2s;
+}
+.ready footer {
+  animation-delay: 0.24s;
+}
+.answer .advice {
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  background: #f0f4ff;
+  color: #34497d;
+  margin: 12px 0;
+}
+.detected {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.detected span {
+  background: #f2f5fa;
+  color: #37445c;
+  border-radius: 8px;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.answer .auto-context {
+  font-size: 13px;
+  color: var(--muted);
+}
+.more summary {
+  color: var(--link);
 }
 /* Results */
 .answer {

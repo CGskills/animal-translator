@@ -9,9 +9,164 @@
       name="description"
       content="Что значит поведение кошки, собаки или кролика? Сравните возможные объяснения и проверьте источники."
     />
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 20;
+        background: radial-gradient(ellipse at 50% 43%, #fff 10%, #f2f5ff 80%);
+        color: #1c2335;
+        text-align: center;
+        font-family: 'Onest Variable', system-ui, sans-serif;
+        transition: opacity 0.34s ease;
+      }
+      #splash > div {
+        margin-bottom: 5vh;
+      }
+      #splash strong {
+        display: block;
+        letter-spacing: -0.7px;
+        font-size: clamp(21px, 5vw, 26px);
+        margin: 14px auto 8px;
+      }
+      #splash span {
+        font-size: 14px;
+        color: #58657f;
+      }
+      .pulse-art,
+      .pulse-bars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pulse-art {
+        height: 144px;
+        gap: 15px;
+        position: relative;
+      }
+      .pulse-art:before {
+        content: '';
+        position: absolute;
+        width: 118px;
+        height: 118px;
+        border-radius: 50%;
+        background: #e8edff;
+        animation: halo 1.6s ease-out infinite;
+      }
+      .pulse-art img {
+        position: relative;
+        animation: float 1.6s ease-in-out infinite;
+        filter: drop-shadow(0 8px 10px #4862ec22);
+      }
+      .pulse-art svg {
+        position: absolute;
+        animation: twinkle 1.6s ease-in-out infinite;
+      }
+      .pulse-bars {
+        gap: 5px;
+      }
+      .pulse-bars:last-of-type {
+        transform: scaleX(-1);
+      }
+      .pulse-bars i {
+        border-radius: 8px;
+        width: 5px;
+        height: 16px;
+        background: #a7b3ff;
+        animation: wave 1.05s ease-in-out infinite alternate;
+      }
+      .pulse-bars i:nth-child(2) {
+        height: 29px;
+        animation-delay: -0.22s;
+        background: #8294f8;
+      }
+      .pulse-bars i:nth-child(3) {
+        height: 45px;
+        animation-delay: -0.43s;
+        background: #6079f5;
+      }
+      .pulse-bars i:nth-child(4) {
+        height: 27px;
+        animation-delay: -0.65s;
+        background: #8294f8;
+      }
+      .pulse-bars i:nth-child(5) {
+        height: 12px;
+        animation-delay: -0.87s;
+      }
+      @keyframes halo {
+        from {
+          transform: scale(0.6);
+          opacity: 1;
+        }
+        to {
+          transform: scale(1.38);
+          opacity: 0;
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(3px) rotate(-5deg);
+        }
+        50% {
+          transform: translateY(-5px) rotate(4deg);
+        }
+      }
+      @keyframes twinkle {
+        50% {
+          transform: scale(0.9);
+          opacity: 0.48;
+        }
+      }
+      @keyframes wave {
+        0%,
+        100% {
+          transform: scaleY(0.28);
+        }
+        48% {
+          transform: scaleY(1.12);
+        }
+      }
+      body.ready #splash {
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.ready #splash > div {
+        transform: translateY(-12px) scale(0.96);
+        transition: transform 0.34s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash,
+        #splash * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="splash" role="status">
+      <div>
+        <div class="pulse-art" aria-hidden="true">
+          <div class="pulse-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          <img width="84" height="84" src="/paw.svg" alt="" />
+          <div class="pulse-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          <svg width="230" height="144" viewBox="0 0 230 144">
+            <path fill="#f3b843" d="M56 12q2 11 12 13-10 2-12 13-2-11-12-13 10-2 12-13Z" />
+            <path fill="#9981ec" d="M175 110q2 9 10 11-8 2-10 11-2-9-10-11 8-2 10-11Z" />
+            <circle fill="#9eaef9" cx="187" cy="31" r="4" />
+            <circle fill="#f3be58" cx="34" cy="111" r="3" />
+          </svg>
+        </div>
+        <strong>Переводчик животных</strong>
+        <span>Загружаем правила и источники…</span>
+      </div>
+    </div>
+    <div id="root" inert></div>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

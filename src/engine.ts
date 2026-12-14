@@ -1,4 +1,5 @@
-import { cues, type Cue } from './data/cues.ts'
+import { contextFor, detect, type Match } from './parse.ts'
+import { explain } from './explain.ts'
 import { rules, type Rule } from './data/rules.ts'
 import type { Animal, Situation } from './data/species.ts'
 
@@ -25,27 +26,10 @@ export function normalize(text: string) {
 export function sameCase(a: Observation, b: Observation) {
   return (
     a.animal === b.animal &&
-    a.situation === b.situation &&
+    contextFor(a.signal, a.situation).situation ===
+      contextFor(b.signal, b.situation).situation &&
     normalize(a.signal) === normalize(b.signal)
   )
-}
-
-// Keep the original fragment to explain exactly which words triggered the rule.
-function findCue(text: string, key: Cue) {
-  const pattern = new RegExp(
-    '(?<![а-яa-z0-9])(?:' + cues[key][1].source + ')(?![а-яa-z0-9])',
-    'gu',
-  )
-  for (const match of text.matchAll(pattern)) {
-    const before = text.slice(0, match.index)
-    if (
-      /(?:^|[^а-я])(?:не|нет|без|перестал[аи]?|прекратил[аи]?|не хочет|не стал[аи]?)(?: [а-я]+о)? $/.test(
-        before,
-      )
-    )
-      continue
-    return { key, label: cues[key][0], fragment: match[0] }
-  }
 }
 
 function applyStep(weight: number, step: Vote['value']) {
@@ -77,9 +61,10 @@ export function history(votes: Vote[]) {
   })
 }
 
-type Match = NonNullable<ReturnType<typeof findCue>>
-
 function matchRule(rule: Rule, observation: Observation, found: Match[], votes: Vote[]) {
+  const features = new Set(found.map((hit) => hit.key))
+  if (rule.requiresAny && !rule.requiresAny.some((c) => features.has(c))) return
+  if (rule.excludes?.some((c) => features.has(c))) return
   const matches = found.filter(
     (item) => rule.anchors.includes(item.key) || rule.supports.includes(item.key),
   )
@@ -87,24 +72,37 @@ function matchRule(rule: Rule, observation: Observation, found: Match[], votes: 
   const contextMatch = rule.situations.includes(observation.situation)
   const evidence = matches.length + Number(contextMatch)
   const weight = adjustment(votes, rule.id, observation.situation)
-  return { rule, matches, contextMatch, evidence, weight }
+  const { text, advice, refs } = explain(rule, features, observation.situation)
+  return {
+    rule: { ...rule, text, refs: refs ?? rule.refs },
+    advice,
+    matches,
+    contextMatch,
+    evidence,
+    weight,
+  }
 }
 
 export type Candidate = NonNullable<ReturnType<typeof matchRule>>
 export function interpret(observation: Observation, votes: Vote[]) {
   const speciesRules = rules[observation.animal]
-  const text = observation.signal.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ')
-  const keys = new Set(speciesRules.flatMap((rule) => [...rule.anchors, ...rule.supports]))
-  const found = Array.from(keys, (key) => findCue(text, key)).filter(
-    (item) => item !== undefined,
+  const context = contextFor(observation.signal, observation.situation)
+  const effective = { ...observation, situation: context.situation }
+  const keys = new Set(
+    speciesRules.flatMap((rule) => [
+      ...rule.anchors,
+      ...rule.supports,
+      ...(rule.excludes ?? []),
+    ]),
   )
+  const found = detect(observation.signal, [...keys])
   const candidates = speciesRules
-    .map((rule) => matchRule(rule, observation, found, votes))
+    .map((rule) => matchRule(rule, effective, found, votes))
     .filter((result) => result !== undefined)
     .sort((a, b) => b.evidence - a.evidence || b.weight - a.weight)
 
   // Confidence describes matching evidence only. Votes never affect this level.
   const tied = candidates.length > 1 && candidates[0].evidence === candidates[1].evidence
   const confidence = tied ? 1 : Math.min(3, candidates[0]?.evidence ?? 0)
-  return { candidates, confidence, tied }
+  return { candidates, confidence, tied, context, found }
 }

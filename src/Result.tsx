@@ -7,6 +7,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react'
+import { contextFor } from './parse.ts'
 import conversation from './conversation.svg'
 import {
   interpret,
@@ -58,6 +59,7 @@ function Evidence({
   candidate: Candidate
   observation: Observation
 }) {
+  const context = contextFor(observation.signal, observation.situation)
   return (
     <div className="evidence">
       <p>
@@ -74,10 +76,15 @@ function Evidence({
       ))}
       <p>
         <b>Контекст</b> ·{' '}
-        {observation.situation === 'none'
+        {context.situation === 'none'
           ? 'не указан'
-          : contexts[observation.situation] +
-            (candidate.contextMatch ? ' (+1)' : ' (не повлиял)')}
+          : contexts[context.situation] +
+            (context.fragment ? ' из текста «' + context.fragment + '»' : '') +
+            (candidate.contextMatch
+              ? ' (+1)'
+              : candidate.advice && context.situation === 'touch'
+                ? ' (учтён в совете)'
+                : ' (не добавил баллов)')}
       </p>
       <p>
         <b>Правило</b> · {candidate.rule.id} · {matchCount(candidate.evidence)}
@@ -112,7 +119,7 @@ export function Result({ observation, votes, vote, open, focusInput }: ResultPro
         </div>
       </>
     )
-  const { candidates, confidence, tied } = interpret(observation, votes)
+  const { candidates, confidence, tied, context, found } = interpret(observation, votes)
   const [first, ...others] = candidates
   if (!first)
     return (
@@ -134,6 +141,17 @@ export function Result({ observation, votes, vote, open, focusInput }: ResultPro
 
   const voteIndex = votes.findIndex((v) => sameCase(v, observation))
   const feedback = voteIndex === -1 ? null : history(votes)[voteIndex]
+  const alternative = (candidate: Candidate) => (
+    <details key={candidate.rule.id}>
+      <summary>
+        {candidate.rule.title}
+        <ChevronDown size={17} />
+      </summary>
+      <p>{candidate.rule.text}</p>
+      <Sources candidate={candidate} />
+      <Evidence candidate={candidate} observation={observation} />
+    </details>
+  )
   const level = ['', 'Низкая', 'Средняя', 'Высокая'][confidence]
   return (
     <div className="answer">
@@ -155,6 +173,18 @@ export function Result({ observation, votes, vote, open, focusInput }: ResultPro
       <div className="main-version">
         <h3>{first.rule.title}</h3>
         <p>{first.rule.text}</p>
+        <div className="detected" aria-label="Распознанные сигналы">
+          Распознано
+          {found.map(({ key, fragment, label }) => (
+            <span key={key} title={label}>
+              {fragment}
+            </span>
+          ))}
+        </div>
+        {context.fragment && (
+          <p className="auto-context">Контекст из текста · {contexts[context.situation]}</p>
+        )}
+        {first.advice && <p className="advice">{first.advice}</p>}
         {tied && (
           <p className="tie">
             {first.weight !== others[0]?.weight
@@ -176,17 +206,16 @@ export function Result({ observation, votes, vote, open, focusInput }: ResultPro
       </div>
       <div className="alternatives">
         <h4>Другие объяснения</h4>
-        {others.map((candidate) => (
-          <details key={candidate.rule.id}>
+        {!others.length && <p>Для остальных версий данных недостаточно.</p>}
+        {others.slice(0, 2).map(alternative)}
+        {others.length > 2 && (
+          <details className="more">
             <summary>
-              {candidate.rule.title}
-              <ChevronDown size={17} />
+              Ещё версии ({others.length - 2})<ChevronDown size={17} />
             </summary>
-            <p>{candidate.rule.text}</p>
-            <Sources candidate={candidate} />
-            <Evidence candidate={candidate} observation={observation} />
+            {others.slice(2).map(alternative)}
           </details>
-        ))}
+        )}
       </div>
       {feedback ? (
         <button className="receipt" onClick={() => open('adaptation')}>

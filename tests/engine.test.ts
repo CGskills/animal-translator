@@ -128,3 +128,97 @@ test('Frequent descriptions and alternative spellings', () => {
     )
   }
 })
+
+test('Dog: combine jumping, barking and a moving tail, including the original free input', () => {
+  for (const signal of [
+    'Прыгает и гавкает вертит хвостом',
+    'Пёс хвостиком активно машет, подпрыгивает и тявкает',
+    'Мой щенок начал прыгать, крутить хвостом и лаять',
+    'Лает, вертит своим хвостом, подскакивает!',
+    'гавкаит и прыгаит, виляет хвастом',
+    'Тявкала и прыгала — хвостом из стороны в сторону мотала',
+  ]) {
+    const { candidates, found } = interpret({ animal: 'dog', situation: 'touch', signal }, [])
+    assert.equal(candidates[0].rule.id, 'dog-energy', signal)
+    assert.deepEqual(found.map((hit) => hit.key).sort(), ['bark', 'jump', 'wag'], signal)
+    assert.equal(candidates[0].evidence, 3)
+    assert.match(candidates[0].advice!, /поглаживании/)
+    for (const item of found) assert(signal.includes(item.fragment))
+  }
+})
+
+test('Movement during petting: check for conflicting signals before assuming excitement', () => {
+  for (const extra of [
+    'пятится',
+    'поджимает хвост',
+    'пытается убежать',
+    'тело напряжено',
+    'скалит зубы',
+    'рычит',
+    'замирает',
+    'отворачивается',
+  ]) {
+    const { candidates } = analyse(
+      'Когда глажу, прыгает и гавкает, вертит хвостом, но ' + extra,
+      'dog',
+    )
+    assert(!candidates.some((c) => c.rule.id === 'dog-energy'), extra)
+    assert(!candidates[0].rule.title.includes('Дружелюбное'), extra)
+  }
+  const { found } = analyse('Не гавкает и не прыгает, а просто вертит хвостом', 'dog')
+  assert.deepEqual(
+    found.map((h) => h.key),
+    ['wag'],
+  )
+  assert.equal(analyse('Не лает, не прыгает и хвостом не машет', 'dog').confidence, 0)
+  assert.equal(
+    analyse('Гавкает и прыгает, хвост поджат', 'dog').candidates.some(
+      (c) => c.rule.id === 'dog-play',
+    ),
+    false,
+  )
+  assert.equal(analyse('Не только прыгает, но и гавкает', 'dog').found.length, 2)
+})
+
+test('Inferred context is explicit, never double counted and overridden by a selected context', () => {
+  const text = 'Когда я её глажу, она зевает и облизывает нос'
+  const result = analyse(text, 'dog')
+  assert.equal(result.context.situation, 'touch')
+  assert.equal(result.context.fragment, 'глажу')
+  assert.equal(result.candidates[0].rule.id, 'dog-pause')
+  const manual = interpret({ animal: 'dog', situation: 'rest', signal: text }, [])
+  assert.equal(manual.context.situation, 'rest')
+  assert.equal(manual.candidates[0].rule.id, 'dog-everyday')
+  assert.equal(analyse('Когда я глажу перед сном, мяучит').context.situation, 'none')
+  assert.equal(
+    analyse('Когда ухожу на работу, она скулит и воет', 'dog').candidates[0].rule.id,
+    'dog-separation',
+  )
+  assert.equal(
+    analyse('Лает, когда я достаю корм', 'dog').candidates[0].rule.id,
+    'dog-attention',
+  )
+  assert.equal(analyse('Мурчит когда глажу').candidates[0].evidence, 2)
+  assert.equal(analyse('Вчера я гладила его').confidence, 0)
+})
+
+test('Cats and rabbits: other signals and changes in word order', () => {
+  const cases = [
+    ['Кот выгнул спину, шерсть дыбом и шипит', 'cat', 'cat-defence'],
+    ['Мурчит, но когда глажу, начинает кусаться', 'cat', 'cat-interrupt'],
+    ['Мяукает перед едой', 'cat', 'cat-food'],
+    ['Валяется на спине и мурчит', 'cat', 'cat-belly'],
+    ['Сильно стучит задними лапками по полу после хлопка', 'rabbit', 'rabbit-alarm'],
+    ['После шума задними лапами громко стучит', 'rabbit', 'rabbit-alarm'],
+    ['Прыгает и разворачивается в воздухе', 'rabbit', 'rabbit-joy'],
+    ['Сидит сгорбившись, громко скрипит зубами', 'rabbit', 'rabbit-pain'],
+    ['Хрюкает и бегает вокруг ног', 'rabbit', 'rabbit-court'],
+    ['Тычется носом и кладёт голову на пол', 'rabbit', 'rabbit-contact'],
+    ['Рычит и бросается на руку', 'rabbit', 'rabbit-defence'],
+  ] as const
+  for (const [text, animal, id] of cases) {
+    const best = analyse(text, animal).candidates[0]
+    assert.equal(best?.rule.id, id, text)
+    assert(best.rule.refs.every((ref) => sources[ref].animal === animal))
+  }
+})

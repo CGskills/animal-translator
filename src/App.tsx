@@ -10,6 +10,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
+import { contextFor } from './parse.ts'
 import { animals, contexts, examples, type Animal, type Situation } from './data/species.ts'
 import { sameCase, signalLimit, type Observation, type Vote } from './engine.ts'
 import { initialData, readData, writeData, type SavedData } from './storage.ts'
@@ -110,7 +111,13 @@ export default function App() {
   }
   function vote(ruleId: string, value: Vote['value']) {
     if (!submitted || saved.votes.some((v) => sameCase(v, submitted))) return
-    const feedback: Vote = { ...submitted, ruleId, value, time: Date.now() }
+    const feedback: Vote = {
+      ...submitted,
+      situation: contextFor(submitted.signal, submitted.situation).situation,
+      ruleId,
+      value,
+      time: Date.now(),
+    }
     save({ ...saved, votes: [...saved.votes, feedback] })
   }
   function reset() {
